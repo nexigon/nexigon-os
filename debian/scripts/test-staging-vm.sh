@@ -118,6 +118,11 @@ echo "[INFO] checking Nexigon Rugix commands and OTA configuration"
 "${ssh_cmd[@]}" 'systemctl is-enabled --quiet nexigon-rugix-watchdog.timer'
 "${ssh_cmd[@]}" 'systemctl is-active --quiet nexigon-rugix-watchdog.timer'
 
+echo "[INFO] checking the initial firewall rules"
+"${ssh_cmd[@]}" 'systemctl is-active --quiet nexigon-firewall'
+"${ssh_cmd[@]}" 'nft list chain inet nexigon input | grep -q "policy drop"'
+"${ssh_cmd[@]}" 'nft list chain inet nexigon input | grep -q "tcp dport 6947 accept"'
+
 echo "[INFO] waiting for provisioning endpoint"
 for _ in $(seq 1 60); do
     if "${ssh_cmd[@]}" 'curl -fsS http://127.0.0.1:6947/' >/dev/null 2>&1; then
@@ -228,6 +233,25 @@ done
 if [ "${native_status_ready:-false}" != true ]; then
     echo "[ERROR] native Rugix integrations did not publish system update and app status" >&2
     "${ssh_cmd[@]}" 'journalctl -u nexigon-agent --no-pager -n 120' >&2 || true
+    exit 1
+fi
+
+echo "[INFO] waiting for the firewall to close the pairing port"
+for _ in $(seq 1 60); do
+    if "${ssh_cmd[@]}" 'nexigon-agent device properties get dev.nexigon.firewall.status' \
+        | jq -e '.result == "Found" and .value.managed.origin == "configured"' >/dev/null \
+        && input_chain="$("${ssh_cmd[@]}" 'nft list chain inet nexigon input')" \
+        && grep -q "policy drop" <<<"${input_chain}" \
+        && ! grep -q "dport 6947" <<<"${input_chain}"; then
+        firewall_configured=true
+        break
+    fi
+    sleep 2
+done
+
+if [ "${firewall_configured:-false}" != true ]; then
+    echo "[ERROR] the firewall did not apply the device's configuration" >&2
+    "${ssh_cmd[@]}" 'nft list table inet nexigon; journalctl -u nexigon-agent --no-pager -n 120' >&2 || true
     exit 1
 fi
 

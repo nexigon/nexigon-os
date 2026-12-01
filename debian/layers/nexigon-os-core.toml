@@ -17,6 +17,8 @@ recipes = [
     "nexigon/nexigon-agent",
     # Configure Nexigon Agent for pairing-key provisioning.
     "nexigon/nexigon-agent-config",
+    # Apply the firewall that Nexigon Agent manages from early boot.
+    "nexigon/nexigon-firewall",
     # Power management commands.
     "nexigon/nexigon-power",
     # Systemd service management commands.
@@ -31,6 +33,10 @@ version = "v0.7.0"
 
 [parameters."nexigon/nexigon-agent-config"]
 provisioning = "true"
+# Block incoming connections unless `dev.nexigon.firewall.config` allows them.
+# Until a device is paired and applies its configuration, only the pairing port
+# is open.
+firewall = "manage"
 extra_config = """
 [commands]
 enabled = true
@@ -49,4 +55,9 @@ use-bundle-hash = true
 [integrations.rugix.apps]
 enabled = true
 use-bundle-hash = true
+
+# Let apps reach services on the device and the ports that other apps publish.
+[integrations.firewall.defaults.rules.apps]
+description = "Traffic from apps"
+interfaces = ["docker0", "br-*"]
 """

@@ -11,6 +11,9 @@ application workloads using [Rugix Apps](https://rugix.org).
 The prototype provides:
 
 - pairing-key provisioning and remote administration through Nexigon;
+- a firewall that blocks incoming connections unless they are allowed in
+  Nexigon, with only the pairing port open until a device first applies its
+  configuration;
 - Docker and Docker Compose as the Rugix Apps runtime;
 - application deploy, start, stop, rollback, and removal commands;
 - A/B operating-system updates with automatic rollback protection; and
@@ -44,6 +47,13 @@ through the `dev.nexigon.ota.config` device property, for example:
 ```
 
 Replace `REPOSITORY` with the path name or ID of the repository.
+
+Nexigon Agent manages the firewall of the device. Before pairing, the initial
+rules of the image allow only the pairing port. Once the paired device applies
+its configuration, the pairing port closes, and the device accepts traffic from
+apps and the connections that rules in the `dev.nexigon.firewall.config` device
+property allow. Replies, DHCP, and essential ICMP always pass. Set these rules on
+the **Firewall** page of a device or a device profile.
 
 ## Prototype Security Model
 

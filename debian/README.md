@@ -4,13 +4,17 @@ Nexigon OS is a ready-to-flash Debian image built with Rugix Bakery. Devices
 boot unpaired, expose the local provisioning endpoint, and can be paired with a
 Nexigon project using a one-time pairing key. Every release target contains the
 Nexigon Agent 0.7.0, Docker and Docker Compose, the Rugix Apps
-runtime, and Rugix A/B system updates with Rugix Ctrl 1.4.1.
+runtime, and Rugix A/B system updates with Rugix Ctrl 1.4.1. Nexigon Agent
+manages the firewall: until a device is paired and applies its
+configuration, the initial rules allow only the pairing port, and SSH on the
+VM target.
 
 ## Systems
 
 - `nexigon-os-efi-amd64`: generic 64-bit x86 EFI systems.
 - `nexigon-os-efi-arm64`: generic 64-bit ARM EFI systems.
-- `nexigon-os-efi-amd64-vm`: x86 EFI VM with SSH for staging validation.
+- `nexigon-os-efi-amd64-vm`: x86 EFI VM with SSH for staging validation. Its
+  firewall allows SSH.
 - `nexigon-os-rpi5`: Raspberry Pi 5, Raspberry Pi 4, and CM4 with recent
   firmware.
 - `nexigon-os-rpi4`: Raspberry Pi 4 and CM4 with a bundled Pi 4 firmware
@@ -62,7 +66,7 @@ mise run test:vm
 
 The smoke test checks the staged Agent configuration, Docker and Compose, Rugix
 Apps services, Nexigon app commands, native Rugix update configuration, the
-rollback watchdog, and the local pairing endpoint. To test full pairing, use a
+rollback watchdog, the initial firewall rules, and the local pairing endpoint. To test full pairing, use a
 host-side Nexigon CLI configuration with an organization API token and identify
 the destination project:
 
@@ -75,7 +79,8 @@ NEXIGON_STAGING_PROJECT_ID="project-id" \
 The script uses the organization token only through the host-side CLI. It
 issues a short-lived one-time pairing key, sends only that key to the VM, and
 then verifies that the native Rugix integrations publish system update and app
-status and, through Nexigon, that the paired device is connected. An unused
+status, that the firewall closes the pairing port, and, through Nexigon, that
+the paired device is connected. An unused
 key is revoked automatically if the test exits early, and a device created by
 the test is deleted during cleanup. Set `NEXIGON_STAGING_KEEP_DEVICE=true` to
 retain it for inspection. For compatibility, a manually issued key can instead
