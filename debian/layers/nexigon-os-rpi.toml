@@ -18,7 +18,7 @@ recipes = [
 version = "v1.4.1"
 
 [parameters."nexigon/nexigon-agent"]
-version = "v0.7.0-7-gd169ac1"
+version = "v0.7.0-8-g7fffc01"
 
 [parameters."nexigon/nexigon-agent-rpi"]
-version = "v0.7.0-7-gd169ac1"
+version = "v0.7.0-8-g7fffc01"

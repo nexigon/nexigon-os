@@ -3,7 +3,7 @@
 Nexigon OS is a ready-to-flash Debian image built with Rugix Bakery. Devices
 boot unpaired, expose the local provisioning endpoint, and can be paired with a
 Nexigon project using a one-time pairing key. Every release target contains the
-Nexigon Agent Git build `v0.7.0-7-gd169ac1`, Docker and Docker Compose, the Rugix Apps
+Nexigon Agent Git build `v0.7.0-8-g7fffc01`, Docker and Docker Compose, the Rugix Apps
 runtime, and Rugix A/B system updates with Rugix Ctrl 1.4.1.
 
 ## Systems
@@ -61,7 +61,7 @@ corresponding keys to `true` under `[instance.features]`.
 | --- | --- |
 | `systemd` | Nexigon Agent manages units and reads journal logs through the built-in integration. |
 | `firewall` | An early boot service restores the agent's nftables rules before networking starts. |
-| `system-runtime` | Nexigon Agent evaluates System Runtime records for the **Health** and **Components** pages. Its own records include the Agent component and a Nexigon Hub connectivity check. |
+| `system-runtime` | View the Nexigon Hub connection check on the **Health** page and any components declared by the system image or apps on the **Components** page. |
 | `docker` | Nexigon Agent manages the Docker Engine already used by Rugix Apps. Compose stack management and container consoles are enabled. |
 | `network` | NetworkManager manages Ethernet and Wi-Fi with systemd-resolved for DNS. |
 
