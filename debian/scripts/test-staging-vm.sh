@@ -282,7 +282,7 @@ check_integration_report() {
 
 echo "[INFO] checking native integration reports"
 check_integration_report dev.nexigon.systemd.status '.systemdVersion | type == "string"'
-check_integration_report dev.nexigon.system-runtime.report 'any(.components[]; .id == "nexigon.agent")'
+check_integration_report dev.nexigon.system-runtime.report 'any(.healthNodes[]; .id == "nexigon.agent.hub" and .healthy == "yes")'
 check_integration_report dev.nexigon.docker.status '.engine.version | type == "string"'
 check_integration_report dev.nexigon.network.status '.interfaces | length > 0'
 
