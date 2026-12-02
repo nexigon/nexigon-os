@@ -11,6 +11,8 @@ application workloads using [Rugix Apps](https://rugix.org).
 The prototype provides:
 
 - pairing-key provisioning and remote administration through Nexigon;
+- remote management of systemd services, firewall rules, Docker, and
+  NetworkManager connections, plus System Runtime health reporting;
 - Docker and Docker Compose as the Rugix Apps runtime;
 - application deploy, start, stop, rollback, and removal commands;
 - A/B operating-system updates with automatic rollback protection; and
@@ -33,6 +35,15 @@ Create a pairing key in the Nexigon UI and pair the device with:
 ```sh
 curl --data PAIRING_KEY http://DEVICE_ADDRESS:6947/pair
 ```
+
+Nexigon Agent starts the firewall at boot. The initial rules allow TCP port
+6947 for pairing. The port closes after the device first applies its firewall
+configuration. On a self-hosted Nexigon Hub with the firewall feature enabled,
+use the **Firewall** page of the device or its profile to allow incoming
+connections, including access to ports published by containers.
+
+The [Debian guide](debian/README.md#device-integrations) lists the available
+integrations and the corresponding Nexigon Hub settings.
 
 After pairing, applications can be deployed from Nexigon package versions as
 Rugix App bundles. Nexigon Agent manages OS updates through its native Rugix

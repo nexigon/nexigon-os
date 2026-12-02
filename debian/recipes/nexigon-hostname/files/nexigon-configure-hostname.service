@@ -1,7 +1,7 @@
 [Unit]
 Description=Configure Nexigon OS hostname
 After=systemd-machine-id-commit.service
-Before=systemd-networkd.service
+Before=systemd-networkd.service NetworkManager.service
 
 [Service]
 Type=oneshot

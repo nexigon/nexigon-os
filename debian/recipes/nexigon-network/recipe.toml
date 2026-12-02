@@ -1,0 +1,4 @@
+description = "enable Nexigon Agent network management through NetworkManager"
+# Run after networkd setup and Agent configuration, before package cleanup.
+priority = -100_000
+dependencies = ["rugix-extra/debian-setup-network", "nexigon/nexigon-agent-config"]

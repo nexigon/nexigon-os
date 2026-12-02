@@ -5,4 +5,6 @@ parent = "nexigon-os-efi"
 recipes = [
     # Enable SSH only for VM validation and debugging.
     "core/ssh",
+    # Keep SSH reachable through the firewall of Nexigon Agent.
+    "nexigon-firewall-ssh",
 ]

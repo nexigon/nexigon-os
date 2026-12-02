@@ -17,10 +17,10 @@ recipes = [
     "nexigon/nexigon-agent",
     # Configure Nexigon Agent for pairing-key provisioning.
     "nexigon/nexigon-agent-config",
+    "nexigon-agent-integrations",
+    "nexigon-network",
     # Power management commands.
     "nexigon/nexigon-power",
-    # Systemd service management commands.
-    "nexigon/nexigon-systemd",
 ]
 
 [parameters."core/set-hostname"]
