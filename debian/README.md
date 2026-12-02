@@ -50,6 +50,28 @@ Release builds require host `xz` for compression and `sudo` to restore
 ownership of the build outputs.
 For other Bakery commands, run `mise run bakery -- <args>`.
 
+## Experimental Network Management
+
+To build an image with network management, set the `version` in
+`[parameters."nexigon/nexigon-agent"]` to a release that includes the integration.
+Set it in the core layer or, for Raspberry Pi, in the Raspberry Pi layer that
+overrides it. Enable the network recipe with this Bakery parameter:
+
+```toml
+[parameters."nexigon-network"]
+enabled = "true"
+```
+
+This recipe switches the image from systemd-networkd to NetworkManager,
+includes Wi-Fi support, and enables the agent integration. Confirmed
+connection profiles persist across Rugix A/B updates. To report cellular signal,
+include ModemManager in your image.
+
+To exclude maintenance links from remote changes, add `protected-interfaces`
+to the `[integrations.network]` table that the recipe writes to
+`/etc/nexigon/agent.toml`. Enable `network` in
+`[instance.features]` on your self-hosted Nexigon Hub instance.
+
 ## Staging VM Test
 
 VM tests require host OpenSSH and `jq`; full pairing also requires Nexigon
