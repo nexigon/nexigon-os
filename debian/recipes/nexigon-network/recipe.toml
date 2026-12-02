@@ -1,5 +1,5 @@
 description = "enable experimental Nexigon Agent network management"
-dependencies = ["core/rugix-ctrl", "rugix-extra/debian-setup-network", "nexigon/nexigon-agent-config"]
+dependencies = ["rugix-extra/debian-setup-network", "nexigon/nexigon-agent-config"]
 
 [parameters]
 enabled = { default = "false" }
