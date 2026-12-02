@@ -64,7 +64,7 @@ enabled = "true"
 
 This recipe switches the image from systemd-networkd to NetworkManager,
 includes Wi-Fi support, and enables the agent integration. Confirmed
-connection profiles persist across Rugix A/B updates. To report cellular signal,
+connection profiles and NetworkManager state persist across Rugix A/B updates. To report cellular signal,
 include ModemManager in your image.
 
 To exclude maintenance links from remote changes, add `protected-interfaces`
