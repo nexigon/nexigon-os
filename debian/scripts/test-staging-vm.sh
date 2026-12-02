@@ -91,6 +91,12 @@ fi
 echo "[INFO] checking staged agent configuration"
 "${ssh_cmd[@]}" 'grep -q "https://staging.nexigon.dev" /etc/nexigon/agent.toml'
 
+echo "[INFO] checking NetworkManager and the systemd recipe migration"
+"${ssh_cmd[@]}" 'test ! -e /etc/nexigon/agent/commands/nexigon.systemd.list-units.toml'
+"${ssh_cmd[@]}" 'systemctl is-active --quiet NetworkManager && systemctl is-active --quiet systemd-resolved'
+"${ssh_cmd[@]}" '! systemctl is-active --quiet systemd-networkd.service'
+"${ssh_cmd[@]}" 'LC_ALL=C nmcli -t -f TYPE,STATE device status | grep -Fxq ethernet:connected'
+
 echo "[INFO] checking Rugix Apps runtime"
 "${ssh_cmd[@]}" 'systemctl is-active --quiet docker'
 "${ssh_cmd[@]}" 'docker compose version >/dev/null'
@@ -117,6 +123,12 @@ echo "[INFO] checking Nexigon Rugix commands and OTA configuration"
 "${ssh_cmd[@]}" 'test ! -e /lib/systemd/system/nexigon-rugix-ota.timer'
 "${ssh_cmd[@]}" 'systemctl is-enabled --quiet nexigon-rugix-watchdog.timer'
 "${ssh_cmd[@]}" 'systemctl is-active --quiet nexigon-rugix-watchdog.timer'
+
+echo "[INFO] checking the initial firewall rules"
+"${ssh_cmd[@]}" 'systemctl is-active --quiet nexigon-firewall'
+"${ssh_cmd[@]}" 'nft list chain inet nexigon input | grep -q "policy drop"'
+"${ssh_cmd[@]}" 'nft list chain inet nexigon input | grep -q "tcp dport 6947 accept"'
+"${ssh_cmd[@]}" 'nft list chain inet nexigon input | grep -q "tcp dport 22 accept"'
 
 echo "[INFO] waiting for provisioning endpoint"
 for _ in $(seq 1 60); do
@@ -230,5 +242,48 @@ if [ "${native_status_ready:-false}" != true ]; then
     "${ssh_cmd[@]}" 'journalctl -u nexigon-agent --no-pager -n 120' >&2 || true
     exit 1
 fi
+
+echo "[INFO] waiting for the firewall to close the pairing port"
+for _ in $(seq 1 60); do
+    if "${ssh_cmd[@]}" 'nexigon-agent device properties get dev.nexigon.firewall.status' \
+        | jq -e '.result == "Found" and .value.managed.origin == "configured"' >/dev/null \
+        && input_chain="$("${ssh_cmd[@]}" 'nft list chain inet nexigon input')" \
+        && grep -q "policy drop" <<<"${input_chain}" \
+        && grep -q "tcp dport 22 accept" <<<"${input_chain}" \
+        && ! grep -q "dport 6947" <<<"${input_chain}"; then
+        firewall_configured=true
+        break
+    fi
+    sleep 2
+done
+
+if [ "${firewall_configured:-false}" != true ]; then
+    echo "[ERROR] the firewall did not apply the device's configuration" >&2
+    "${ssh_cmd[@]}" 'nft list table inet nexigon; journalctl -u nexigon-agent --no-pager -n 120' >&2 || true
+    exit 1
+fi
+
+check_integration_report() {
+    local property=$1
+    local expected=$2
+
+    for _ in $(seq 1 60); do
+        if "${ssh_cmd[@]}" "nexigon-agent device properties get '${property}'" \
+            | jq -e ".result == \"Found\" and (.value | ${expected})" >/dev/null; then
+            return
+        fi
+        sleep 2
+    done
+
+    echo "[ERROR] no expected report for ${property}" >&2
+    "${ssh_cmd[@]}" 'journalctl -u nexigon-agent --no-pager -n 120' >&2 || true
+    return 1
+}
+
+echo "[INFO] checking native integration reports"
+check_integration_report dev.nexigon.systemd.status '.systemdVersion | type == "string"'
+check_integration_report dev.nexigon.system-runtime.report 'any(.components[]; .id == "nexigon.agent")'
+check_integration_report dev.nexigon.docker.status '.engine.version | type == "string"'
+check_integration_report dev.nexigon.network.status '.interfaces | length > 0'
 
 echo "[INFO] staging pairing test passed"

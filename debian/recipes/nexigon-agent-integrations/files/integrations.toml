@@ -1,0 +1,24 @@
+[integrations.systemd]
+enabled = true
+
+[integrations.system-runtime]
+enabled = true
+
+[integrations.docker]
+enabled = true
+exec = true
+stacks = true
+
+[integrations.firewall]
+enabled = true
+manage = true
+
+[integrations.firewall.initial.rules.pairing]
+description = "Pairing with Nexigon"
+protocol = "tcp"
+ports = ["6947"]
+
+# Let apps reach services on the device and ports that other apps publish.
+[integrations.firewall.defaults.rules.apps]
+description = "Traffic from apps"
+interfaces = ["docker0", "br-*"]

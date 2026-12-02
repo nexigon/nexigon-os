@@ -1,0 +1,4 @@
+description = "enable Nexigon Agent integrations and restore its firewall at boot"
+dependencies = ["nexigon/nexigon-agent", "nexigon/nexigon-agent-config"]
+# Bakery orders recipes by priority. Append the integration settings after the base configuration.
+priority = -100

@@ -3,14 +3,15 @@
 Nexigon OS is a ready-to-flash Debian image built with Rugix Bakery. Devices
 boot unpaired, expose the local provisioning endpoint, and can be paired with a
 Nexigon project using a one-time pairing key. Every release target contains the
-Nexigon Agent 0.7.0, Docker and Docker Compose, the Rugix Apps
+Nexigon Agent Git build `v0.7.0-7-gd169ac1`, Docker and Docker Compose, the Rugix Apps
 runtime, and Rugix A/B system updates with Rugix Ctrl 1.4.1.
 
 ## Systems
 
 - `nexigon-os-efi-amd64`: generic 64-bit x86 EFI systems.
 - `nexigon-os-efi-arm64`: generic 64-bit ARM EFI systems.
-- `nexigon-os-efi-amd64-vm`: x86 EFI VM with SSH for staging validation.
+- `nexigon-os-efi-amd64-vm`: x86 EFI VM with SSH for staging validation. Its
+  firewall allows SSH.
 - `nexigon-os-rpi5`: Raspberry Pi 5, Raspberry Pi 4, and CM4 with recent
   firmware.
 - `nexigon-os-rpi4`: Raspberry Pi 4 and CM4 with a bundled Pi 4 firmware
@@ -50,6 +51,41 @@ Release builds require host `xz` for compression and `sudo` to restore
 ownership of the build outputs.
 For other Bakery commands, run `mise run bakery -- <args>`.
 
+## Device Integrations
+
+Standard and staging images enable the same device integrations. To open
+their management pages on a compatible self-hosted Nexigon Hub, set the
+corresponding keys to `true` under `[instance.features]`.
+
+| Nexigon Hub setting | What the image provides |
+| --- | --- |
+| `systemd` | Nexigon Agent manages units and reads journal logs through the built-in integration. |
+| `firewall` | An early boot service restores the agent's nftables rules before networking starts. |
+| `system-runtime` | Nexigon Agent evaluates System Runtime records for the **Health** and **Components** pages. Its own records include the Agent component and a Nexigon Hub connectivity check. |
+| `docker` | Nexigon Agent manages the Docker Engine already used by Rugix Apps. Compose stack management and container consoles are enabled. |
+| `network` | NetworkManager manages Ethernet and Wi-Fi with systemd-resolved for DNS. |
+
+On upgrade, the built-in systemd integration replaces the legacy
+`nexigon-systemd` commands. Enable the `systemd` setting to keep the
+**Services** page available. If subscriptions apply, the plan must also
+include Device Commands.
+
+The initial firewall rules allow pairing on TCP port 6947. After pairing and
+the first successful configuration check, the image defaults allow traffic
+from Docker bridges. The VM also allows SSH before and after pairing. Use
+`dev.nexigon.firewall.config` to add or override rules, including removing an
+image default. The firewall always accepts reply traffic, DHCP replies, and
+essential ICMP.
+Before updating a device that relies on direct inbound access, configure the
+rules for the services it needs in Nexigon Hub.
+
+Nexigon Agent tests network changes under a NetworkManager checkpoint. It
+opens a fresh connection to Nexigon Hub before saving the profile and rolls
+back the change if the test fails. Rugix preserves confirmed profiles and
+NetworkManager state across A/B updates. To keep maintenance links under local
+control, list their names in `protected-interfaces` under `[integrations.network]`
+when customizing the image.
+
 ## Staging VM Test
 
 VM tests require host OpenSSH and `jq`; full pairing also requires Nexigon
@@ -60,11 +96,11 @@ CLI and its configuration. Run a local EFI VM against
 mise run test:vm
 ```
 
-The smoke test checks the staged Agent configuration, Docker and Compose, Rugix
-Apps services, Nexigon app commands, native Rugix update configuration, the
-rollback watchdog, and the local pairing endpoint. To test full pairing, use a
-host-side Nexigon CLI configuration with an organization API token and identify
-the destination project:
+The smoke test checks the staged Agent and Rugix configuration, NetworkManager,
+the initial firewall rules, the pairing endpoint, Docker and Compose, Rugix
+Apps services, and the Rugix update watchdog.
+To test full pairing, use a host-side Nexigon CLI configuration with an
+organization API token and identify the destination project.
 
 ```sh
 NEXIGON_CLI_CONFIG="/private/path/cli.toml" \
@@ -74,12 +110,12 @@ NEXIGON_STAGING_PROJECT_ID="project-id" \
 
 The script uses the organization token only through the host-side CLI. It
 issues a short-lived one-time pairing key, sends only that key to the VM, and
-then verifies that the native Rugix integrations publish system update and app
-status and, through Nexigon, that the paired device is connected. An unused
-key is revoked automatically if the test exits early, and a device created by
-the test is deleted during cleanup. Set `NEXIGON_STAGING_KEEP_DEVICE=true` to
-retain it for inspection. For compatibility, a manually issued key can instead
-be provided as:
+then verifies that the device connects, the firewall closes the pairing port
+while keeping SSH reachable, and the agent publishes Rugix, systemd, System
+Runtime, Docker, and network reports. Cleanup revokes unused keys and deletes
+the device created by the test. Set `NEXIGON_STAGING_KEEP_DEVICE=true` to
+retain it for inspection. If you have an existing pairing key, you can pass it
+directly. The device remains in Nexigon Hub for you to inspect or delete.
 
 ```sh
 NEXIGON_STAGING_PAIRING_KEY="..." mise run test:vm
