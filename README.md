@@ -87,5 +87,8 @@ receives `latest-build-<branch>`, and the newest `main` build receives
 system's built-in version matches the release and that assets already
 published under the release are identical to the local ones. A retry therefore
 uploads only missing assets, and a release never mixes artifacts of different
-builds. Bundle assets carry their Rugix bundle hash in
+builds. GitHub releases are created only after staging publication succeeded,
+if it is configured. If publication fails, use **Re-run failed jobs**, which
+reuses the artifacts of the run. Re-running all jobs builds new artifacts,
+which the publishers reject for an existing release. Bundle assets carry their Rugix bundle hash in
 `metadata.rugix.bundleHash`, which the official images use to verify downloads.
