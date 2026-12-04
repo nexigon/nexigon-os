@@ -9,7 +9,3 @@ recipes = [
 
 [parameters."core/rpi-include-firmware"]
 model = "pi4"
-
-# Rugix Ctrl is a dependency of the firmware recipe.
-[parameters."core/rugix-ctrl"]
-version = "v1.5.1"
