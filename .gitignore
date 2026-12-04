@@ -1,0 +1,9 @@
+/.release-env
+/build/
+/dist/
+/.rugix/
+/.staging-vm/
+/.template-tests/
+/.env
+/*.img
+/*.img.xz

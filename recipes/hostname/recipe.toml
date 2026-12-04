@@ -1,0 +1,1 @@
+description = "Set a hostname of the form nexigon-<suffix> at boot, derived from stable device identity data."

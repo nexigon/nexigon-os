@@ -1,0 +1,24 @@
+#:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.6/schemas/rugix-bakery-layer.schema.json
+
+description = "Nexigon OS for EFI systems with Secure Boot and a verified root filesystem. Requires core/image-debian-efi-verified."
+parent = "base"
+
+recipes = [
+    # Replace the agent configuration of the base layer.
+    "agent",
+    "core/debian-efi-verified-setup",
+]
+
+# Require signed system updates. With a bundle hash from Nexigon Hub, Rugix
+# Ctrl would install any bundle that matches it.
+[parameters.agent]
+system_updates_bundle_hash = false
+
+# Reserve a second EFI System Partition for future bootloader updates. Images
+# must set the matching secondary-config parameter of the release rule.
+[parameters."core/debian-efi-verified-setup"]
+secondary_config = true
+
+# Platform setup recipes install Rugix Ctrl.
+[parameters."core/rugix-ctrl"]
+version = "v1.5.1"

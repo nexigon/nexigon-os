@@ -1,0 +1,5 @@
+description = "Trust update bundles signed by certificates that the given update root issues."
+
+[inputs.bundle-root]
+kind = "file"
+description = "PEM-encoded root certificate that issues the signers of update bundles."

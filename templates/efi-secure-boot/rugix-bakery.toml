@@ -1,0 +1,26 @@
+#:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.6/schemas/rugix-bakery-project.schema.json
+
+[repositories]
+nexigon-os = { git = "https://github.com/nexigon/nexigon-os.git", branch = "main" }
+
+# The system name identifies update bundles on devices. Choose a name for your
+# product before you install devices.
+[systems.efi]
+layer = "device"
+architecture = "amd64"
+
+[systems.efi.rules.release]
+uses = "core/image-debian-efi-verified"
+parameters.architecture = "amd64"
+parameters.cmdline-extra = "console=tty0 console=ttyS0,115200n8"
+# Must match the setting of the nexigon-os/efi-verified layer.
+parameters.secondary-config = true
+inputs.boot-certificate = { path = "keys/boot.crt" }
+inputs.bundle-certificate = { path = "keys/bundle.crt" }
+rules.efi-signer.secrets.key = { path = "keys/boot.key" }
+rules.bundle-signer.secrets.key = { path = "keys/bundle.key" }
+
+[systems.efi.outputs]
+"system.img" = { rule = { node = "release", output = "image" } }
+"system.rugixb" = { rule = { node = "release", output = "bundle" } }
+"system.rugixb-hash" = { rule = { node = "release", output = "bundle-hash" } }

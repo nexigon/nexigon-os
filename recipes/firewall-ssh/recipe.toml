@@ -1,0 +1,3 @@
+description = "Allow SSH through the firewall of Nexigon Agent, before and after pairing."
+# Append to the configuration that the agent recipe writes.
+priority = -1000

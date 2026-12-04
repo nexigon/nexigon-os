@@ -1,0 +1,3 @@
+# Pair devices with Nexigon Hub staging.
+["agent"]
+provisioning_endpoints = "https://staging.nexigon.dev"

@@ -1,0 +1,12 @@
+#:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.6/schemas/rugix-bakery-layer.schema.json
+
+description = "Nexigon OS for 64-bit x86 and ARM systems with EFI firmware, booting through GRUB."
+parent = "base"
+
+recipes = [
+    "core/debian-grub-setup",
+]
+
+# Platform setup recipes install Rugix Ctrl.
+[parameters."core/rugix-ctrl"]
+version = "v1.5.1"

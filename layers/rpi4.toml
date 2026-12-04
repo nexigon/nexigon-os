@@ -1,0 +1,15 @@
+#:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.6/schemas/rugix-bakery-layer.schema.json
+
+description = "Nexigon OS for Raspberry Pi 4 and Compute Module 4, including a firmware update."
+parent = "rpi"
+
+recipes = [
+    "core/rpi-include-firmware",
+]
+
+[parameters."core/rpi-include-firmware"]
+model = "pi4"
+
+# Rugix Ctrl is a dependency of the firmware recipe.
+[parameters."core/rugix-ctrl"]
+version = "v1.5.1"

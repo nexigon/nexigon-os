@@ -1,0 +1,23 @@
+#:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.6/schemas/rugix-bakery-project.schema.json
+
+[repositories]
+nexigon-os = { git = "https://github.com/nexigon/nexigon-os.git", branch = "main" }
+
+# The system name identifies update bundles on devices. Choose a name for your
+# product before you install devices.
+[systems.rpi]
+layer = "device"
+architecture = "arm64"
+
+[systems.rpi.rules.release]
+uses = "core/image-debian-rpi-verified"
+parameters.cmdline-extra = "console=serial0,115200 console=tty1"
+inputs.boot-public-key = { path = "keys/boot.pub" }
+inputs.bundle-certificate = { path = "keys/bundle.crt" }
+rules.rpi-signer.secrets.key = { path = "keys/boot.key" }
+rules.bundle-signer.secrets.key = { path = "keys/bundle.key" }
+
+[systems.rpi.outputs]
+"system.img" = { rule = { node = "release", output = "image" } }
+"system.rugixb" = { rule = { node = "release", output = "bundle" } }
+"system.rugixb-hash" = { rule = { node = "release", output = "bundle-hash" } }

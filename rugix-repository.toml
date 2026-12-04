@@ -1,0 +1,7 @@
+#:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.6/schemas/rugix-bakery-repository.schema.json
+
+name = "nexigon-os"
+description = "Layers and recipes of Nexigon OS, a Debian-based OS managed with Nexigon."
+
+[repositories]
+nexigon = { git = "https://github.com/nexigon/nexigon-rugix.git", branch = "v0.4" }

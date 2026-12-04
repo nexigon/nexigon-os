@@ -1,0 +1,4 @@
+description = "Example customization: install additional Debian packages and a file."
+# Nexigon OS layers remove package lists to keep images small. Refresh them
+# before installing packages.
+dependencies = ["core/pkg-update"]

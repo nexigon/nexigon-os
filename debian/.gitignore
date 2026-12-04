@@ -1,7 +1,0 @@
-/.release-env
-/build/
-/.rugix/
-/.staging-vm/
-/.env
-/*.img
-/*.img.xz

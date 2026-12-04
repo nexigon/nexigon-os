@@ -113,6 +113,37 @@ jobs:
           if-no-files-found: error
           compression-level: 0
 
+  build-template:
+    name: Build template ${{ matrix.template }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - template: efi
+            runner: ubuntu-latest
+          - template: efi-secure-boot
+            runner: ubuntu-latest
+          - template: rpi
+            runner: ubuntu-24.04-arm
+          - template: rpi-secure-boot
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up mise
+        uses: jdx/mise-action@8418fedb1110381a0d3ba51a7a415d7c1b884550 # v5.2.2
+        with:
+          install: false
+
+      - name: Build template
+        env:
+          TEMPLATE: ${{ matrix.template }}
+        run: mise run test:template
+
   publish-staging:
     name: Publish to Nexigon Staging
     runs-on: ubuntu-latest
@@ -139,15 +170,13 @@ jobs:
         run: curl -fsSL https://install.nexigon.dev/download-cli.sh | sh
 
       - name: Validate staging publisher
-        working-directory: debian
         run: ./scripts/test-publish-staging-release.sh
 
       - name: Publish staging assets and tags
-        working-directory: debian
         env:
-          ARTIFACT_DIR: ../dist
+          ARTIFACT_DIR: dist
           BUILD_TAG: ${{ needs.prepare-release.outputs.version }}
-          NEXIGON_CLI: ../nexigon-cli
+          NEXIGON_CLI: ./nexigon-cli
           NEXIGON_PACKAGE: ${{ vars.NEXIGON_STAGING_PACKAGE }}
           NEXIGON_REPOSITORY: ${{ vars.NEXIGON_STAGING_REPOSITORY }}
           NEXIGON_STAGING_TOKEN: ${{ secrets.NEXIGON_STAGING_TOKEN }}
