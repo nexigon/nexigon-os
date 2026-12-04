@@ -1,7 +1,6 @@
 # Nexigon OS
 
-> [!CAUTION]
-> This is a prototype. **Do not use in production.** Layers, recipe
+> [!CAUTION] This is a prototype. **Do not use in production.** Layers, recipe
 > parameters, and images may still change in incompatible ways.
 
 Nexigon OS is a Debian-based operating system for devices managed with
@@ -14,8 +13,8 @@ images unchanged.
 When the operating system itself must change, build a custom image on the same
 layers. This repository is a [Rugix Bakery](https://rugix.org/docs/bakery/)
 repository with the layers and recipes of Nexigon OS and project templates for
-EFI systems and Raspberry Pi, including variants with Secure Boot and a
-verified root filesystem:
+EFI systems and Raspberry Pi, including variants with Secure Boot and a verified
+root filesystem:
 
 ```sh
 ./run-bakery init --template-repo https://github.com/nexigon/nexigon-os.git efi
@@ -55,9 +54,9 @@ Release builds require `xz` and `sudo`. `mise run test:vm` requires OpenSSH and
 `jq`. To also test pairing against `https://staging.nexigon.dev`, set
 `NEXIGON_CLI_CONFIG` to a Nexigon CLI configuration with an organization token
 and `NEXIGON_STAGING_PROJECT_ID` to the destination project. The test then
-issues a one-time pairing key, checks the integration reports of the device,
-and deletes the device afterward. Set `NEXIGON_STAGING_KEEP_DEVICE=true` to keep
-it, or pass an existing key in `NEXIGON_STAGING_PAIRING_KEY`.
+issues a one-time pairing key, checks the integration reports of the device, and
+deletes the device afterward. Set `NEXIGON_STAGING_KEEP_DEVICE=true` to keep it,
+or pass an existing key in `NEXIGON_STAGING_PAIRING_KEY`.
 
 ## Releases
 
@@ -84,11 +83,12 @@ whose devices install these releases.
 Each build receives a locked version tag. The newest build of a branch also
 receives `latest-build-<branch>`, and the newest `main` build receives
 `staging`. Before they upload anything, both publishers check that every
-system's built-in version matches the release and that assets already
-published under the release are identical to the local ones. A retry therefore
-uploads only missing assets, and a release never mixes artifacts of different
-builds. GitHub releases are created only after staging publication succeeded,
-if it is configured. If publication fails, use **Re-run failed jobs**, which
-reuses the artifacts of the run. Re-running all jobs builds new artifacts,
-which the publishers reject for an existing release. Bundle assets carry their Rugix bundle hash in
-`metadata.rugix.bundleHash`, which the official images use to verify downloads.
+system's built-in version matches the release and that assets already published
+under the release are identical to the local ones. A retry therefore uploads
+only missing assets, and a release never mixes artifacts of different builds.
+GitHub releases are created only after staging publication succeeded, if it is
+configured. If publication fails, use **Re-run failed jobs**, which reuses the
+artifacts of the run. Re-running all jobs builds new artifacts, which the
+publishers reject for an existing release. Bundle assets carry their Rugix
+bundle hash in `metadata.rugix.bundleHash`, which the official images use to
+verify downloads.
