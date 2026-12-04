@@ -1,7 +1,7 @@
 #:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.6/schemas/rugix-bakery-layer.schema.json
 
-# Use nexigon-os/rpi4 to include a firmware update for Raspberry Pi 4 and
-# Compute Module 4 devices with old firmware.
+# Use nexigon-os/rpi4-firmware-update instead to include a bootloader update
+# for Raspberry Pi 4 and Compute Module 4 devices with an old bootloader.
 parent = "nexigon-os/rpi"
 
 recipes = [

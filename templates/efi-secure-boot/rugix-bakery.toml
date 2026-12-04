@@ -13,7 +13,7 @@ architecture = "amd64"
 uses = "core/image-debian-efi-verified"
 parameters.architecture = "amd64"
 parameters.cmdline-extra = "console=tty0 console=ttyS0,115200n8"
-# Must match the setting of the nexigon-os/efi-verified layer.
+# Must match the partition layout of the nexigon-os/efi-secure-boot layer.
 parameters.secondary-config = true
 inputs.boot-certificate = { path = "keys/boot.crt" }
 inputs.bundle-certificate = { path = "keys/bundle.crt" }

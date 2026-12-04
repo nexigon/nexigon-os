@@ -8,8 +8,16 @@ ARTIFACT_DIR=${ARTIFACT_DIR:-dist}
 SYSTEMS=(
     nexigon-os-efi-amd64
     nexigon-os-efi-arm64
-    nexigon-os-rpi5
-    nexigon-os-rpi4
+    nexigon-os-rpi
+    nexigon-os-rpi4-firmware-update
+)
+ARTIFACT_SUFFIXES=(
+    spdx.json
+    cdx.json
+    build-info.json
+    img.xz
+    rugixb
+    rugixb-hash
 )
 
 require_variable() {
@@ -129,16 +137,8 @@ asset_metadata() {
 validate_system_artifacts() {
     local system="$1"
     local baked_version filename
-    local suffixes=(
-        img.xz
-        rugixb
-        rugixb-hash
-        spdx.json
-        cdx.json
-        build-info.json
-    )
 
-    for suffix in "${suffixes[@]}"; do
+    for suffix in "${ARTIFACT_SUFFIXES[@]}"; do
         filename="${system}.${suffix}"
         find_artifact "${filename}" >/dev/null
     done
@@ -153,29 +153,75 @@ validate_system_artifacts() {
     asset_metadata "${system}.rugixb" >/dev/null
 }
 
+# Prints the digest of a file in the format of the given Nexigon digest, for
+# example `sha256_<hex>` or `sha256:<hex>`.
+file_digest() {
+    local path="$1"
+    local reference="$2"
+    local algorithm="${reference%%[_:]*}"
+    local separator="${reference:${#algorithm}:1}"
+    local hex
+
+    case "${algorithm}" in
+        sha256) hex=$(sha256sum "${path}") ;;
+        sha512) hex=$(sha512sum "${path}") ;;
+        sha512-256 | sha512_256) hex=$(openssl dgst -sha512-256 -r "${path}") ;;
+        *)
+            echo "[ERROR] unsupported digest '${reference}'" >&2
+            exit 1
+            ;;
+    esac
+    printf '%s%s%s\n' "${algorithm}" "${separator}" "${hex%% *}"
+}
+
+# Fails if a file attached to the version differs from the local artifact of
+# the same name, so that a version never mixes artifacts of different builds.
+# Run before uploading anything.
+check_attached_assets() {
+    local version_info="$1"
+    local filename digest
+
+    while IFS=$'\t' read -r filename digest; do
+        if ! is_published_artifact "${filename}"; then
+            continue
+        fi
+        if [ "$(file_digest "$(find_artifact "${filename}")" "${digest}")" != "${digest}" ]; then
+            echo "[ERROR] '${filename}' of '${BUILD_TAG}' differs from the published asset" >&2
+            exit 1
+        fi
+    done < <(jq -r '.assets[]? | [.filename, .digest] | @tsv' <<<"${version_info}")
+}
+
+is_published_artifact() {
+    local filename="$1"
+    local system suffix
+
+    for system in "${SYSTEMS[@]}"; do
+        for suffix in "${ARTIFACT_SUFFIXES[@]}"; do
+            if [ "${filename}" = "${system}.${suffix}" ]; then
+                return 0
+            fi
+        done
+    done
+    return 1
+}
+
 upload_assets() {
     local version_id="$1"
     local version_info asset_info asset_id metadata filename path
     local -A attached=()
-    local suffixes=(
-        spdx.json
-        cdx.json
-        build-info.json
-        img.xz
-        rugixb
-        rugixb-hash
-    )
 
     version_info=$(run_cli repositories versions info "${version_id}")
+    check_attached_assets "${version_info}"
     while IFS= read -r filename; do
         attached["${filename}"]=1
     done < <(jq -r '.assets[]?.filename' <<<"${version_info}")
 
     for system in "${SYSTEMS[@]}"; do
-        for suffix in "${suffixes[@]}"; do
+        for suffix in "${ARTIFACT_SUFFIXES[@]}"; do
             filename="${system}.${suffix}"
             if [ -n "${attached[${filename}]:-}" ]; then
-                echo "[INFO] '${filename}' is already attached; skipping"
+                echo "[INFO] '${filename}' is already attached with the same content; skipping"
                 continue
             fi
 

@@ -3,7 +3,7 @@
 This project builds a custom [Nexigon OS](https://docs.nexigon.dev/os/) image
 for Raspberry Pi 4, Compute Module 4, and Pi 5, with signed boot, a verified
 root filesystem, and signed system updates. The layer in `layers/device.toml`
-builds on the `nexigon-os/rpi-verified` layer, trusts the update root in
+builds on the `nexigon-os/rpi-secure-boot` layer, trusts the update root in
 `keys/`, and runs the example recipe in `recipes/example/`.
 
 Generate development keys once, then build the image and the signed update

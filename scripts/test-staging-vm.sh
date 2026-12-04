@@ -6,7 +6,7 @@ VM_DIR=".staging-vm"
 KEY_PATH="${VM_DIR}/id_ed25519"
 SSH_PARAM_FILE="${VM_DIR}/ssh.toml"
 LOG_PATH="${VM_DIR}/run.log"
-SYSTEM="${NEXIGON_STAGING_VM_SYSTEM:-nexigon-os-efi-amd64-vm}"
+SYSTEM="${NEXIGON_STAGING_VM_SYSTEM:-nexigon-os-efi-amd64-dev}"
 SSH_PORT="${NEXIGON_STAGING_VM_SSH_PORT:-2222}"
 NEXIGON_CLI="${NEXIGON_CLI:-nexigon-cli}"
 
@@ -110,6 +110,11 @@ test "${runtime_components_result}" = success
 "${ssh_cmd[@]}" 'grep -Fq "id = \"runtime.docker\"" /run/rugix/components/docker.toml'
 "${ssh_cmd[@]}" 'grep -Fq "id = \"runtime.docker-compose\"" /run/rugix/components/docker.toml'
 "${ssh_cmd[@]}" 'systemctl is-active --quiet rugix-apps-recover.service'
+
+echo "[INFO] checking Docker logs, hostname, and watchdog"
+"${ssh_cmd[@]}" 'test "$(docker info --format "{{.LoggingDriver}}")" = local'
+"${ssh_cmd[@]}" 'hostname | grep -Eq "^nexigon-[a-z0-9]{8}$"'
+"${ssh_cmd[@]}" 'test "$(systemctl show --property=RuntimeWatchdogUSec --value)" = 30s'
 
 echo "[INFO] checking Nexigon Rugix commands and OTA configuration"
 "${ssh_cmd[@]}" 'sed -n "/^\[integrations.rugix.apps\]/,/^$/p" /etc/nexigon/agent.toml | grep -q "enabled = true"'

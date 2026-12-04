@@ -5,8 +5,8 @@ set -euo pipefail
 DEFAULT_SYSTEMS=(
     nexigon-os-efi-amd64
     nexigon-os-efi-arm64
-    nexigon-os-rpi5
-    nexigon-os-rpi4
+    nexigon-os-rpi
+    nexigon-os-rpi4-firmware-update
 )
 
 if [ "$#" -eq 0 ]; then

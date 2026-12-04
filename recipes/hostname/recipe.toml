@@ -1,1 +1,5 @@
-description = "Set a hostname of the form nexigon-<suffix> at boot, derived from stable device identity data."
+description = "Set a hostname of the form <prefix>-<suffix> at boot, with a suffix derived from stable device identity data."
+
+[parameters.prefix]
+description = "Prefix of the hostname, consisting of lowercase letters, digits, and hyphens."
+default = "nexigon"

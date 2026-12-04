@@ -1,6 +1,6 @@
 #:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.6/schemas/rugix-bakery-layer.schema.json
 
-description = "Nexigon OS for Raspberry Pi 4 and Compute Module 4, including a firmware update."
+description = "The rpi layer with a bootloader update for Raspberry Pi 4 and Compute Module 4 devices whose bootloader is too old for the rpi-tryboot target."
 parent = "rpi"
 
 recipes = [

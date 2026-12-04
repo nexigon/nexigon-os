@@ -1,0 +1,1 @@
+description = "Let systemd feed the hardware watchdog, so that a device that hangs, for example during a trial boot, resets itself."

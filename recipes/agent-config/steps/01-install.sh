@@ -2,6 +2,9 @@
 
 set -euo pipefail
 
+# Written by the require-signed-updates recipe of the Secure Boot layers.
+REQUIRE_SIGNED_UPDATES=/usr/lib/nexigon-os/require-signed-updates
+
 require_boolean() {
     case "$2" in
         true | false) ;;
@@ -22,9 +25,31 @@ toml_string_array() {
     printf '[%s]' "${items[*]}"
 }
 
+require_boolean provisioning "${RECIPE_PARAM_PROVISIONING}"
 require_boolean terminal "${RECIPE_PARAM_TERMINAL}"
-require_boolean system_updates_bundle_hash "${RECIPE_PARAM_SYSTEM_UPDATES_BUNDLE_HASH}"
 require_boolean apps_bundle_hash "${RECIPE_PARAM_APPS_BUNDLE_HASH}"
+
+system_updates_bundle_hash="${RECIPE_PARAM_SYSTEM_UPDATES_BUNDLE_HASH}"
+case "${system_updates_bundle_hash}" in
+    auto)
+        if [ -e "${REQUIRE_SIGNED_UPDATES}" ]; then
+            system_updates_bundle_hash=false
+        else
+            system_updates_bundle_hash=true
+        fi
+        ;;
+    true)
+        if [ -e "${REQUIRE_SIGNED_UPDATES}" ]; then
+            echo "[ERROR] this image requires signed system updates; system_updates_bundle_hash must not be 'true'" >&2
+            exit 1
+        fi
+        ;;
+    false) ;;
+    *)
+        echo "[ERROR] parameter 'system_updates_bundle_hash' must be 'auto', 'true', or 'false', not '${system_updates_bundle_hash}'" >&2
+        exit 1
+        ;;
+esac
 
 provisioning_endpoints=""
 if [ -n "${RECIPE_PARAM_PROVISIONING_ENDPOINTS}" ]; then
@@ -42,9 +67,11 @@ cat >/etc/nexigon/agent.toml <<CONFIG
 
 fingerprint-script = "/usr/libexec/nexigon/nexigon-device-fingerprint"
 
-# Accept a pairing key on TCP port 6947 until the device has credentials.
+${RECIPE_PARAM_EXTRA_CONFIG}
+
+# Accept a pairing token on TCP port 6947 while the device has no credentials.
 [provisioning]
-enabled = true
+enabled = ${RECIPE_PARAM_PROVISIONING}
 ${provisioning_endpoints}
 
 [commands]
@@ -56,7 +83,7 @@ user = "root"
 
 [integrations.rugix.system-updates]
 enabled = true
-use-bundle-hash = ${RECIPE_PARAM_SYSTEM_UPDATES_BUNDLE_HASH}
+use-bundle-hash = ${system_updates_bundle_hash}
 ${system_updates_path}
 
 [integrations.rugix.apps]
@@ -92,10 +119,6 @@ ports = ["6947"]
 description = "Traffic from apps"
 interfaces = ["docker0", "br-*"]
 CONFIG
-
-if [ -n "${RECIPE_PARAM_EXTRA_CONFIG}" ]; then
-    printf '\n%s\n' "${RECIPE_PARAM_EXTRA_CONFIG}" >>/etc/nexigon/agent.toml
-fi
 
 install -D -m 644 "${RECIPE_DIR}/files/nexigon-firewall.service" -t /etc/systemd/system
 install -D -m 755 "${RECIPE_DIR}/files/nexigon-firewall-restore" -t /usr/libexec/nexigon

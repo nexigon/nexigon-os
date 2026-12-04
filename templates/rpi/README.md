@@ -5,7 +5,7 @@ for Raspberry Pi 4, Compute Module 4, and Pi 5. The layer in
 `layers/device.toml` builds on the `nexigon-os/rpi` layer and runs the example
 recipe in `recipes/example/`, which installs a package and a file. To include a
 bootloader update for Raspberry Pi 4 and Compute Module 4 devices with old
-firmware, use `nexigon-os/rpi4` as parent instead.
+firmware, use `nexigon-os/rpi4-firmware-update` as parent instead.
 
 Build the image and its update bundle into `build/rpi/`. On an x86 host, this
 requires ARM64 emulation:

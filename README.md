@@ -26,30 +26,30 @@ install and pair devices, build custom images, and set up Secure Boot.
 
 ## Repository Layout
 
-| Path                   | Content                                                              |
-| ---------------------- | -------------------------------------------------------------------- |
-| `layers/`              | Layers of Nexigon OS: `base`, the platform layers, and the verified layers. |
-| `recipes/`             | Recipes that the layers run, such as the Nexigon Agent configuration. |
-| `mixins/`              | The `dev-ssh` mixin for development images.                          |
-| `templates/`           | Project templates, registered in `rugix-templates.toml`.             |
-| `rugix-bakery.toml`    | The official systems.                                                |
-| `params/staging.toml`  | Parameters of staging builds, which pair with Nexigon Hub staging.  |
-| `scripts/`             | Build, release, publication, and test scripts.                       |
+| Path                  | Content                                                                        |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `layers/`             | Layers of Nexigon OS: `base`, the platform layers, and the Secure Boot layers. |
+| `recipes/`            | Recipes that the layers run, such as `agent-config` for Nexigon Agent.         |
+| `mixins/`             | The `dev-ssh` mixin for development images.                                    |
+| `templates/`          | Project templates, registered in `rugix-templates.toml`.                       |
+| `rugix-bakery.toml`   | The official systems.                                                          |
+| `params/staging.toml` | Parameters with which the VM test pairs with Nexigon Hub staging.              |
+| `scripts/`            | Build, release, publication, and test scripts.                                 |
 
 ## Development
 
 Install [mise](https://mise.jdx.dev/) and Docker or Podman. ARM64 systems need
 ARM64 emulation on x86 hosts.
 
-| Command                                            | Purpose                                                                 |
-| -------------------------------------------------- | ----------------------------------------------------------------------- |
-| `mise run build [<system>...]`                     | Build images and update bundles of the official systems into `build/`. |
-| `TEMPLATE=<template> mise run test:template`       | Build a template against this checkout, with fresh keys for Secure Boot templates. |
-| `mise run test:vm`                                 | Boot `nexigon-os-efi-amd64-vm` and check its services and pairing endpoint. |
-| `mise run test:publisher`                          | Check the staging publication script without publishing.               |
-| `SYSTEM=<system> VERSION=<version> mise run build:release` | Build and compress a release image with staging parameters.     |
-| `SYSTEM=<system> mise run release:collect`         | Collect release artifacts into `dist/`.                                 |
-| `mise run bakery -- <args>`                        | Run any Rugix Bakery command.                                           |
+| Command                                                    | Purpose                                                                            |
+| ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `mise run build [<system>...]`                             | Build images and update bundles of the official systems into `build/`.             |
+| `TEMPLATE=<template> mise run test:template`               | Build a template against this checkout, with fresh keys for Secure Boot templates. |
+| `mise run test:vm`                                         | Boot `nexigon-os-efi-amd64-dev` and check its services and pairing endpoint.       |
+| `mise run test:publisher`                                  | Check the staging and GitHub release publication scripts without publishing.       |
+| `SYSTEM=<system> VERSION=<version> mise run build:release` | Build and compress a release image.                                                |
+| `SYSTEM=<system> mise run release:collect`                 | Collect release artifacts into `dist/`.                                            |
+| `mise run bakery -- <args>`                                | Run any Rugix Bakery command.                                                      |
 
 Release builds require `xz` and `sudo`. `mise run test:vm` requires OpenSSH and
 `jq`. To also test pairing against `https://staging.nexigon.dev`, set
@@ -83,7 +83,9 @@ whose devices install these releases.
 
 Each build receives a locked version tag. The newest build of a branch also
 receives `latest-build-<branch>`, and the newest `main` build receives
-`staging`. The publisher skips assets already attached to a version and checks
-that every system's built-in version matches the Nexigon version before it
-uploads anything. Bundle assets carry their Rugix bundle hash in
+`staging`. Before they upload anything, both publishers check that every
+system's built-in version matches the release and that assets already
+published under the release are identical to the local ones. A retry therefore
+uploads only missing assets, and a release never mixes artifacts of different
+builds. Bundle assets carry their Rugix bundle hash in
 `metadata.rugix.bundleHash`, which the official images use to verify downloads.

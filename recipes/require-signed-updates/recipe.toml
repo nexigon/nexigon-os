@@ -1,0 +1,3 @@
+description = "Mark the image as requiring signed system updates, which makes the agent-config recipe refuse to accept system updates by hash."
+# Runs before agent-config in the same layer.
+priority = 100

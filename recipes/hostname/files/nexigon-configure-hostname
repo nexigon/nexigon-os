@@ -16,7 +16,7 @@ if [ -z "$suffix" ]; then
     suffix=$(tr -d '-' </proc/sys/kernel/random/uuid | cut -c 1-8)
 fi
 
-hostname="nexigon-${suffix}"
+hostname="@PREFIX@-${suffix}"
 
 printf '%s\n' "$hostname" >/etc/hostname
 

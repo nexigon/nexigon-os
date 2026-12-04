@@ -15,8 +15,7 @@ fi
 
 echo "[INFO] building image and update bundle for '$SYSTEM' (version: $VERSION)"
 ./run-bakery bake system "$SYSTEM" \
-    --release-version "$VERSION" \
-    --param-file params/staging.toml
+    --release-version "$VERSION"
 
 image_path="build/$SYSTEM/system.img"
 if [[ ! -f "$image_path" ]]; then

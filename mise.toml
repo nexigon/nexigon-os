@@ -7,8 +7,8 @@ description = "Run a Rugix Bakery command."
 run = "./run-bakery \"$@\""
 
 [tasks."test:publisher"]
-description = "Check the staging publication workflow."
-run = "bash scripts/test-publish-staging-release.sh"
+description = "Check the staging and GitHub release publication scripts."
+run = ["bash scripts/test-publish-staging-release.sh", "bash scripts/test-publish-github-release.sh"]
 
 [tasks."test:template"]
 description = "Build a template against this checkout; set TEMPLATE."

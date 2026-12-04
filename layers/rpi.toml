@@ -1,6 +1,6 @@
 #:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.6/schemas/rugix-bakery-layer.schema.json
 
-description = "Nexigon OS for Raspberry Pi 5, and Raspberry Pi 4 and Compute Module 4 with recent firmware."
+description = "Nexigon OS for Raspberry Pi 5, and Raspberry Pi 4 and Compute Module 4 with a recent bootloader. Use with the rpi-tryboot target."
 parent = "base"
 
 recipes = [
@@ -10,9 +10,9 @@ recipes = [
     "nexigon/nexigon-agent-rpi",
 ]
 
-# Nexigon Agent itself is installed by the base layer.
+# The base layer installs Nexigon Agent itself.
 exclude = ["nexigon/nexigon-agent"]
 
-# Platform setup recipes install Rugix Ctrl.
+# The platform setup recipes install Rugix Ctrl.
 [parameters."core/rugix-ctrl"]
 version = "v1.5.1"

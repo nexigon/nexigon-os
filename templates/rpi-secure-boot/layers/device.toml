@@ -1,12 +1,12 @@
 #:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.6/schemas/rugix-bakery-layer.schema.json
 
-parent = "nexigon-os/rpi-verified"
+parent = "nexigon-os/rpi-secure-boot"
 
 recipes = [
     # Trust update bundles signed by your update root.
-    "nexigon-os/update-trust",
+    "nexigon-os/signed-updates",
     "example",
 ]
 
-[inputs."nexigon-os/update-trust"]
+[inputs."nexigon-os/signed-updates"]
 bundle-root = { path = "keys/bundle-root.crt" }

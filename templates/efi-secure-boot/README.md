@@ -3,7 +3,7 @@
 This project builds a custom [Nexigon OS](https://docs.nexigon.dev/os/) image
 for systems with UEFI firmware, with Secure Boot, a verified root filesystem,
 and signed system updates. The layer in `layers/device.toml` builds on the
-`nexigon-os/efi-verified` layer, trusts the update root in `keys/`, and runs
+`nexigon-os/efi-secure-boot` layer, trusts the update root in `keys/`, and runs
 the example recipe in `recipes/example/`.
 
 Generate development keys once, then build the image and the signed update

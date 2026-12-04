@@ -17,20 +17,21 @@ architecture = "arm64"
 target = "generic-grub-efi"
 
 # Compatible with Raspberry Pi 5, and Raspberry Pi 4 and Compute Module 4 with
-# recent firmware.
-[systems.nexigon-os-rpi5]
+# a recent bootloader.
+[systems.nexigon-os-rpi]
 layer = "rpi"
 architecture = "arm64"
 target = "rpi-tryboot"
 
-# Compatible with Raspberry Pi 4 and Compute Module 4. Includes a firmware update.
-[systems.nexigon-os-rpi4]
-layer = "rpi4"
+# Compatible with Raspberry Pi 4 and Compute Module 4. Includes a bootloader
+# update.
+[systems.nexigon-os-rpi4-firmware-update]
+layer = "rpi4-firmware-update"
 architecture = "arm64"
 target = "rpi-tryboot"
 
-# x86 VM with SSH for testing.
-[systems.nexigon-os-efi-amd64-vm]
+# Development system with SSH, used by the VM test. Not released.
+[systems.nexigon-os-efi-amd64-dev]
 layer = "efi"
 architecture = "amd64"
 target = "generic-grub-efi"

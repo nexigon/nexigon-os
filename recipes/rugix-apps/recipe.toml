@@ -1,0 +1,2 @@
+description = "Run Rugix Apps with Docker: restore app units at boot, recover interrupted app transitions, and report the Docker runtime as a component."
+dependencies = ["docker"]

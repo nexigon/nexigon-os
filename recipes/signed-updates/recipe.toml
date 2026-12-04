@@ -1,4 +1,4 @@
-description = "Trust update bundles signed by certificates that the given update root issues."
+description = "Trust system update and app bundles signed by certificates that the given update root issues directly."
 
 [inputs.bundle-root]
 kind = "file"

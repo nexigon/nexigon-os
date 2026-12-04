@@ -2,9 +2,8 @@
 
 set -euo pipefail
 
-install -d -m 0755 /etc/apt/keyrings
-curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
-chmod 0644 /etc/apt/keyrings/docker.asc
+# Docker's release key, fingerprint 9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88.
+install -D -m 644 "${RECIPE_DIR}/files/docker.asc" /etc/apt/keyrings/docker.asc
 
 cat >/etc/apt/sources.list.d/docker.sources <<SOURCES
 Types: deb
@@ -24,18 +23,8 @@ apt-get install -y --no-install-recommends \
 
 docker compose version >/dev/null
 
-install -D -m 755 \
-    "${RECIPE_DIR}/files/rugix-docker-runtime-components" \
-    -t /usr/libexec/rugix
-install -D -m 644 \
-    "${RECIPE_DIR}/files/docker.toml" \
-    -t /etc/rugix/state
-install -D -m 644 \
-    "${RECIPE_DIR}"/files/*.service \
-    -t /usr/lib/systemd/system
-
-systemctl enable \
-    docker.service \
-    rugix-docker-runtime-components.service \
-    rugix-apps-restore-units.service \
-    rugix-apps-recover.service
+# The local log driver rotates container logs, by default at 20 MB with five
+# files per container, so that logs cannot fill the data partition.
+install -D -m 644 "${RECIPE_DIR}/files/daemon.json" /etc/docker/daemon.json
+install -D -m 644 "${RECIPE_DIR}/files/docker.toml" -t /etc/rugix/state
+systemctl enable docker.service
