@@ -234,7 +234,16 @@ jobs:
       - prepare-release
       - build
       - build-template
-    if: github.ref_type == 'tag'
+      - publish-staging
+    # When staging publication is configured, publish to GitHub only after it
+    # succeeded, so that a tag never names different builds in the two places.
+    if: >-
+      always()
+      && github.ref_type == 'tag'
+      && needs.build.result == 'success'
+      && needs.build-template.result == 'success'
+      && (needs.publish-staging.result == 'success'
+        || (needs.publish-staging.result == 'skipped' && vars.NEXIGON_STAGING_REPOSITORY == ''))
     permissions:
       actions: read
       contents: write

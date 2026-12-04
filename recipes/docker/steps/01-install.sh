@@ -24,7 +24,7 @@ apt-get install -y --no-install-recommends \
 docker compose version >/dev/null
 
 # The local log driver rotates container logs, by default at 20 MB with five
-# files per container, so that logs cannot fill the data partition.
+# files per container, which bounds the log space of each container.
 install -D -m 644 "${RECIPE_DIR}/files/daemon.json" /etc/docker/daemon.json
 install -D -m 644 "${RECIPE_DIR}/files/docker.toml" -t /etc/rugix/state
 systemctl enable docker.service

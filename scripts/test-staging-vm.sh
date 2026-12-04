@@ -114,7 +114,7 @@ test "${runtime_components_result}" = success
 echo "[INFO] checking Docker logs, hostname, and watchdog"
 "${ssh_cmd[@]}" 'test "$(docker info --format "{{.LoggingDriver}}")" = local'
 "${ssh_cmd[@]}" 'hostname | grep -Eq "^nexigon-[a-z0-9]{8}$"'
-"${ssh_cmd[@]}" 'test "$(systemctl show --property=RuntimeWatchdogUSec --value)" = 30s'
+"${ssh_cmd[@]}" 'test "$(systemctl show --property=RuntimeWatchdogUSec --value)" = 10s'
 
 echo "[INFO] checking Nexigon Rugix commands and OTA configuration"
 "${ssh_cmd[@]}" 'sed -n "/^\[integrations.rugix.apps\]/,/^$/p" /etc/nexigon/agent.toml | grep -q "enabled = true"'
