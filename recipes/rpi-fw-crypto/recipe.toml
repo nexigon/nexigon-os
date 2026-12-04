@@ -1,0 +1,2 @@
+description = "Install rpi-fw-crypto to access the cryptography service of the Raspberry Pi firmware."
+dependencies = ["core/rpi-debian-setup"]

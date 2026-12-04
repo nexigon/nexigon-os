@@ -1,0 +1,29 @@
+#:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.6/schemas/rugix-bakery-layer.schema.json
+
+description = "Hardware-independent Nexigon OS root: Debian Trixie with Nexigon Agent, Docker, and NetworkManager. Not bootable on its own."
+parent = "core/debian-trixie"
+
+recipes = [
+    # Refresh package indexes before recipes install Debian packages.
+    "core/pkg-update",
+    # Write /etc/hosts and a hostname for the time before the hostname service runs.
+    "core/set-hostname",
+    "hostname",
+    "network",
+    "hardware-watchdog",
+    # Install and configure Nexigon Agent with its integrations.
+    "nexigon/nexigon-agent",
+    "agent-config",
+    # Reboot and shutdown commands.
+    "nexigon/nexigon-power",
+    "docker",
+    "rugix-apps",
+    # Roll back uncommitted system updates after the boot timeout.
+    "nexigon/nexigon-rugix-watchdog",
+]
+
+[parameters."core/set-hostname"]
+hostname = "nexigon"
+
+[parameters."nexigon/nexigon-agent"]
+version = "v0.7.0-8-g7fffc01"

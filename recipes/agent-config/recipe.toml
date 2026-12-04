@@ -1,0 +1,36 @@
+description = "Configure Nexigon Agent with pairing and its integrations, and restore its firewall at boot."
+# Runs after nexigon/nexigon-agent and require-signed-updates, which have higher
+# priorities. Layers can run this recipe again to replace the configuration
+# with new parameters.
+
+[parameters.provisioning]
+description = "Accept a pairing token on TCP port 6947 while the device has no credentials. Disable for production images of devices that are paired with a separate provisioning image."
+default = true
+
+[parameters.provisioning_endpoints]
+description = "Nexigon Hub URLs, separated by spaces, that the device tries for a pairing token without a domain. Empty selects the Nexigon Cloud instances."
+default = ""
+
+[parameters.terminal]
+description = "Enable the browser terminal of Nexigon Hub for the root user."
+default = true
+
+[parameters.protected_interfaces]
+description = "Network interfaces, separated by spaces, that the agent reports but never changes, for example a local maintenance link."
+default = ""
+
+[parameters.system_updates_path]
+description = "Release that devices install, as <repository>/<package>/<version> with a tag or version ID, for example my-repo/my-os/stable. The dev.nexigon.ota.config property overrides it. Empty installs no update until the property selects a release."
+default = ""
+
+[parameters.system_updates_bundle_hash]
+description = "Accept system update bundles by the hash in their metadata in Nexigon Hub: true, false, or auto. With false, Rugix Ctrl requires a signature from a trusted update root. auto selects false in images that require signed updates, which the Secure Boot layers do, and true otherwise."
+default = "auto"
+
+[parameters.apps_bundle_hash]
+description = "Accept Rugix App bundles by the hash in their metadata in Nexigon Hub. With false, Rugix Ctrl requires a signature from a trusted update root."
+default = true
+
+[parameters.extra_config]
+description = "TOML that the configuration starts with, for settings without a parameter, such as [forwarding] or firewall rules. It must not define a table that this recipe writes."
+default = ""

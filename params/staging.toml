@@ -1,0 +1,4 @@
+# Pair development systems with Nexigon Hub staging by pairing keys without a
+# domain, as the VM test issues them.
+["agent-config"]
+provisioning_endpoints = "https://staging.nexigon.dev"

@@ -1,0 +1,8 @@
+#:schema https://raw.githubusercontent.com/rugix/rugix-bakery/refs/tags/v0.9.6/schemas/rugix-bakery-mixin.schema.json
+
+description = "Enable SSH for root and open its port in the firewall. For development images only."
+
+recipes = [
+    "core/ssh",
+    "firewall-ssh",
+]
